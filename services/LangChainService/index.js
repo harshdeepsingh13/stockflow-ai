@@ -12,6 +12,8 @@ const { ChatPromptTemplate } = require("@langchain/core/prompts");
 const { ChatOllama } = require("@langchain/ollama");
 const { config } = require("../../config");
 
+const SERVICE_HINT = "Check that local-ai-api is running and LOCAL_AI_KEY is set.";
+
 /**
  * LangChainService - Generates stock photo metadata using LLMs
  * @class
@@ -38,8 +40,10 @@ class LangChainService {
     this.allowedCategories = new Map(
       (config.shutterStock.categories || []).map((category) => [String(category || "").toLowerCase(), category]),
     );
+    this.authHeaders = this.settings.apiKey ? { Authorization: `Bearer ${this.settings.apiKey}` } : {};
     this.model = new ChatOllama({
       baseUrl: this.settings.ollamaBaseUrl,
+      headers: this.authHeaders,
       model: this.settings.model,
       temperature: this.settings.temperature,
       maxRetries: this.settings.maxRetries,
@@ -254,10 +258,12 @@ class LangChainService {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        ...this.authHeaders,
       },
       body: JSON.stringify({
         model: this.settings.visionModel,
         stream: false,
+        think: false,
         messages: [
           {
             role: "user",
@@ -279,7 +285,7 @@ class LangChainService {
       const cause = fetchError.cause?.code || fetchError.cause?.message || fetchError.message;
       const message = `Vision fetch failed: ${cause}`;
       if (this.settings.requireVision) {
-        throw new Error(`${message}. Ensure Ollama is running and OLLAMA_BASE_URL is correct.`);
+        throw new Error(`${message}. ${SERVICE_HINT}`);
       }
       console.warn(message);
       return `No vision description available. Filename hint: ${this.buildFileHints(imagePath)}`;
@@ -289,7 +295,7 @@ class LangChainService {
       const raw = await response.text();
       const message = `Vision request failed (${response.status}): ${raw}`;
       if (this.settings.requireVision) {
-        throw new Error(`${message}. Ensure a vision-capable model is installed and configured (OLLAMA_VISION_MODEL).`);
+        throw new Error(`${message}. ${SERVICE_HINT}`);
       }
 
       console.warn(message);
@@ -308,12 +314,22 @@ class LangChainService {
       return `No vision description available. Filename hint: ${this.buildFileHints(imagePath)}`;
     }
 
+    if (data?.error) {
+      const message = `Vision request failed (${data.code}): ${data.error}`;
+      if (this.settings.requireVision) {
+        throw new Error(`${message}. ${SERVICE_HINT}`);
+      }
+
+      console.warn(message);
+      return `No vision description available. Filename hint: ${this.buildFileHints(imagePath)}`;
+    }
+
     const text = String(data?.message?.content || "").trim();
 
     if (!text) {
       const message = "Vision model returned an empty description.";
       if (this.settings.requireVision) {
-        throw new Error(`${message} Verify OLLAMA_VISION_MODEL supports image input (example: llama3.2-vision).`);
+        throw new Error(`${message} ${SERVICE_HINT}`);
       }
 
       console.warn(message);

@@ -43,7 +43,7 @@ Perfect for photographers and content creators who want to bulk-upload to stock 
 ## Features
 
 ✅ **AI-Powered Metadata Generation** — LLM-generated titles, descriptions, and tag suggestions  
-✅ **Vision Model Analysis** — Automatic image description using vision models (llama3.2-vision)  
+✅ **Vision Model Analysis** — Automatic image description using a vision model  
 ✅ **Trending Tag Integration** — Automatically fetches and ranks platform trending tags  
 ✅ **Comprehensive Validation** — Checks title length, description length, tag count, categories  
 ✅ **Web Automation** — Playwright CDP-based Shutterstock login and image upload  
@@ -155,7 +155,7 @@ The `PlatformFactory` handles instantiation based on `SERVICE_PLATFORMS` env var
 
 - **Node.js** >= 18.0.0
 - **Chrome/Chromium** browser with **[Chrome DevTools Protocol (CDP) enabled](https://chromedriver.chromium.org/)**
-- **Ollama** running locally with `llama3` and `llama3.2-vision` models
+- **local-ai-api** running (it serves the local Ollama models), with `LOCAL_AI_KEY` from its README set in `.env`
 
 ### 2. Installation
 
@@ -244,9 +244,10 @@ SERVICE_PLATFORMS=shutterstock PIPELINE_DRY_RUN=true npm start
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `OLLAMA_BASE_URL` | `http://127.0.0.1:11434` | Ollama API endpoint |
-| `OLLAMA_MODEL` | `llama3` | Text generation model name |
-| `OLLAMA_VISION_MODEL` | `llama3.2-vision` | Image analysis model name |
+| `OLLAMA_BASE_URL` | `http://127.0.0.1:11500` | local-ai-api endpoint |
+| `LOCAL_AI_KEY` | - | Access key for local-ai-api (see its README) |
+| `OLLAMA_MODEL` | `text` | Shared model name for text generation |
+| `OLLAMA_VISION_MODEL` | `vision` | Shared model name for image analysis |
 | `OLLAMA_TEMPERATURE` | `0.2` | LLM creativity (0.0 = deterministic, 1.0 = creative) |
 | `OLLAMA_MAX_RETRIES` | `2` | LLM request retries |
 | `OLLAMA_TIMEOUT_MS` | `60000` | LLM request timeout |
@@ -668,14 +669,10 @@ curl http://127.0.0.1:9222/json/version
 
 ### ❌ "Vision request failed"
 
-**Cause**: Ollama vision model not installed  
-**Solution**:
+**Cause**: local-ai-api not running, or `LOCAL_AI_KEY` missing or wrong  
+**Solution**: start local-ai-api, set `LOCAL_AI_KEY` from its README, then verify:
 ```bash
-# Pull vision model
-ollama pull llama3.2-vision
-
-# Verify it runs
-ollama run llama3.2-vision
+curl -H "Authorization: Bearer <LOCAL_AI_KEY>" http://127.0.0.1:11500/api/tags
 ```
 
 ### ❌ "Model did not return JSON output"
@@ -684,7 +681,7 @@ ollama run llama3.2-vision
 **Workaround**: 
 - Reduce `OLLAMA_TEMPERATURE` (e.g., 0.1)
 - Increase `OLLAMA_MAX_RETRIES`
-- Check Ollama is online: `curl http://127.0.0.1:11434/api/tags`
+- Check local-ai-api is online: `curl -H "Authorization: Bearer <LOCAL_AI_KEY>" http://127.0.0.1:11500/api/tags`
 
 ### ❌ Images not uploading
 
@@ -704,7 +701,7 @@ ollama run llama3.2-vision
 - Disable anti-bot delays for testing: `SHUTTERSTOCK_ENABLE_ANTI_BOT_DELAYS=false`
 - Reduce `OLLAMA_TIMEOUT_MS` for faster LLM inference
 - Increase `PIPELINE_MAX_IMAGES_PER_RUN` for batch processing
-- Use faster LLM: `OLLAMA_MODEL=mistral` instead of llama3
+- Requests wait in one queue in local-ai-api, so other projects' jobs add to the run time
 
 ---
 

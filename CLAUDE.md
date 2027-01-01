@@ -25,8 +25,8 @@ SHUTTERSTOCK_ENABLE_ANTI_BOT_DELAYS=false npm start
 **Prerequisites before running:**
 
 1. Chrome running with CDP: `/Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome --remote-debugging-port=9222 --user-data-dir=$(mktemp -d) &`
-2. Ollama running locally with `llama3` and `llama3.2-vision` models pulled
-3. `.env` file with `SCAN_PICTURES_DIRECTORY`, `SHUTTERSTOCK_USERNAME`, `SHUTTERSTOCK_PASSWORD`, `LOCAL_CHROMIUM_SERVER=http://127.0.0.1:9222`
+2. local-ai-api running (it serves the local Ollama models under the shared names `text` and `vision`)
+3. `.env` file with `LOCAL_AI_KEY` (from the local-ai-api README), `SCAN_PICTURES_DIRECTORY`, `SHUTTERSTOCK_USERNAME`, `SHUTTERSTOCK_PASSWORD`, `LOCAL_CHROMIUM_SERVER=http://127.0.0.1:9222`
 
 ## Architecture
 
