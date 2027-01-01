@@ -119,7 +119,7 @@ class PipelineService {
               .toLowerCase()
               .includes("vision")
           ) {
-            console.error("Vision failure hint: verify OLLAMA_VISION_MODEL and run `ollama pull llama3.2-vision`.");
+            console.error("Vision failure hint: check that local-ai-api is running and LOCAL_AI_KEY is set.");
           }
 
           if (config.failedPicturesDirPath && fs.existsSync(imagePath)) {

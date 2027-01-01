@@ -11,9 +11,10 @@ exports.config = {
   processedPicturesDirPath: process.env.PROCESSED_PICTURES_DIRECTORY,
   failedPicturesDirPath: process.env.FAILED_PICTURES_DIRECTORY,
   llm: {
-    ollamaBaseUrl: process.env.OLLAMA_BASE_URL || "http://127.0.0.1:11434",
-    model: process.env.OLLAMA_MODEL || "llama3",
-    visionModel: process.env.OLLAMA_VISION_MODEL || "llama3.2-vision",
+    ollamaBaseUrl: process.env.OLLAMA_BASE_URL || "http://127.0.0.1:11500",
+    apiKey: process.env.LOCAL_AI_KEY,
+    model: process.env.OLLAMA_MODEL || "text",
+    visionModel: process.env.OLLAMA_VISION_MODEL || "vision",
     requireVision: process.env.OLLAMA_REQUIRE_VISION !== "false",
     metadataContextPath: process.env.SHUTTERSTOCK_METADATA_CONTEXT_PATH || "./code-base/shutterstock-best-practices.md",
     temperature: Number(process.env.OLLAMA_TEMPERATURE || 0.2),
